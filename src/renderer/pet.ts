@@ -13,6 +13,7 @@ import { PersonaSoundPlayer } from './sounds';
 import { petNickname } from '../shared/pet-nicknames';
 import { mountBubbleMore } from './bubble-more';
 import { mountPetTheme } from './theme';
+import { PetIdleActions } from './pet-idle-actions';
 import { setImageSource } from './ui/components';
 import './pet-bubble.css';
 
@@ -62,9 +63,17 @@ export function mountPet(root: HTMLElement, api: DesktopApi, initial: AppState, 
         <button class="bubble-mode" type="button"></button>
         <button class="bubble-settings" type="button">打开设置</button>
       </div>
-    </div></section><button type="button" class="pet-character"><span class="pet-mirror"><img class="pet-image" draggable="false" alt=""></span>${demo ? '<span class="pet-demo">本地演示</span>' : ''}</button></div>`;
+    </div></section><button type="button" class="pet-character"><span class="pet-mirror"><span class="pet-idle"><img class="pet-image" draggable="false" alt=""><span class="pet-action" aria-hidden="true"></span></span></span>${demo ? '<span class="pet-demo">本地演示</span>' : ''}</button></div>`;
   const query = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const canvas = query('.pet-canvas'), character = query<HTMLButtonElement>('.pet-character'), image = query<HTMLImageElement>('.pet-image');
+  const idleActions = new PetIdleActions(query('.pet-idle'));
+  const petView = !!root.closest('.pet-view');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const syncIdle = () => {
+    const idle = petView && !disposed && !hidden && !document.hidden && !reducedMotion.matches && !visible && !drag;
+    canvas.toggleAttribute('data-idle-motion', idle && !state.pet.isCustom);
+    idleActions.update(state.pet, idle);
+  };
   const updateTheme = mountPetTheme(canvas);
   const bubble = query('.pet-bubble'), message = query('.bubble-message'), quota = query('.bubble-quota'), status = query('.pet-status');
   const refresh = query<HTMLButtonElement>('.bubble-refresh'), confirm = query<HTMLButtonElement>('.bubble-confirm');
@@ -80,7 +89,19 @@ export function mountPet(root: HTMLElement, api: DesktopApi, initial: AppState, 
   const setInteractive = (value: boolean) => { if (interactive !== value) { interactive = value; api.setInteractive(value); } };
   const endCompletion = () => { completionActive = false; activeConversation = null; playback++; completionSounds.stop(); };
   const flushNotices = () => { flushCompletion(); if (!completionActive && !completionQueue.length) { flushAlert(); flushUpdate(); } };
-  const close = () => { clearTimeout(timer); endCompletion(); visible = false; more.close(false); retention = false; hovered = false; notice = ''; bubble.hidden = true; api.setBubbleVisible(false); queueMicrotask(flushNotices); };
+  const close = () => {
+    clearTimeout(timer);
+    endCompletion();
+    visible = false;
+    more.close(false);
+    retention = false;
+    hovered = false;
+    notice = '';
+    bubble.hidden = true;
+    syncIdle();
+    api.setBubbleVisible(false);
+    queueMicrotask(flushNotices);
+  };
   const persistent = () => visible && !retention && (noticeKind === 'completion' || noticeKind === 'attention') && !!notice;
   const schedule = (duration = rule().timing.durationSeconds * 1000) => {
     clearTimeout(timer);
@@ -164,7 +185,7 @@ export function mountPet(root: HTMLElement, api: DesktopApi, initial: AppState, 
     }
     updateActionState();
   };
-  const show = () => { more.close(); visible = true; bubble.hidden = false; api.setBubbleVisible(true); render(); schedule(); };
+  const show = () => { more.close(); visible = true; bubble.hidden = false; syncIdle(); api.setBubbleVisible(true); render(); schedule(); };
   const flushUpdate = () => {
     if (simple()) { pendingUpdate = null; return; }
     if (!pendingUpdate || disposed || hidden || visible || drag || retention || switching || completionQueue.length || completionActive || pendingAlert) return;
@@ -209,6 +230,7 @@ export function mountPet(root: HTMLElement, api: DesktopApi, initial: AppState, 
     const timingChanged = JSON.stringify(rule().dismissal) !== JSON.stringify(resolveBubble(next.settings.bubbleProfilesByPersona, persona(next), scenario()).dismissal) || (!persistent() && JSON.stringify(state.settings.bubbleProfilesByPersona) !== JSON.stringify(next.settings.bubbleProfilesByPersona));
     if (changedPet || state.sounds[persona(state)].press.revision !== next.sounds[persona(next)].press.revision || state.sounds[persona(state)].release.revision !== next.sounds[persona(next)].release.revision) soundWarning = '';
     state = next; hidden = !state.petVisible;
+    syncIdle();
     updateTheme(state);
     if (hidden) {
       clearCompletionPending();
@@ -263,9 +285,9 @@ export function mountPet(root: HTMLElement, api: DesktopApi, initial: AppState, 
     finally { if (!disposed && ticket === operation) { refreshing = false; switching = false; updateActionState(); flushNotices(); } }
   };
   const clicked = () => { if (retention || persistent()) return; endCompletion(); if (!visible) { page = 0; beginRound(); } else { page = simple() ? 0 : nextPage(page, phrases()); if (page === 0) beginRound(); } notice = ''; show(); if (page >= 2) phrasePlayer.viewed(page - 2); };
-  character.addEventListener('pointerdown', event => { if (event.button !== 0) return; event.preventDefault(); drag = { id: event.pointerId, x: event.screenX, y: event.screenY, moved: false }; character.setPointerCapture(event.pointerId); character.classList.add('pressed'); setInteractive(true); play('press'); api.startDrag(); });
+  character.addEventListener('pointerdown', event => { if (event.button !== 0) return; event.preventDefault(); drag = { id: event.pointerId, x: event.screenX, y: event.screenY, moved: false }; syncIdle(); character.setPointerCapture(event.pointerId); character.classList.add('pressed'); setInteractive(true); play('press'); api.startDrag(); });
   character.addEventListener('pointermove', event => { if (drag?.id === event.pointerId && Math.hypot(event.screenX - drag.x, event.screenY - drag.y) > 5) drag.moved = true; });
-  const endDrag = (event: PointerEvent, cancel = false) => { if (!drag || drag.id !== event.pointerId) return; const moved = drag.moved; drag = undefined; character.classList.remove('pressed'); api.endDrag(); play('release'); if (character.hasPointerCapture(event.pointerId)) character.releasePointerCapture(event.pointerId); if (!cancel && !moved) clicked(); flushNotices(); };
+  const endDrag = (event: PointerEvent, cancel = false) => { if (!drag || drag.id !== event.pointerId) return; const moved = drag.moved; drag = undefined; character.classList.remove('pressed'); api.endDrag(); play('release'); if (character.hasPointerCapture(event.pointerId)) character.releasePointerCapture(event.pointerId); if (!cancel && !moved) clicked(); flushNotices(); syncIdle(); };
   character.addEventListener('pointerup', event => endDrag(event)); character.addEventListener('pointercancel', event => endDrag(event, true)); character.addEventListener('lostpointercapture', event => endDrag(event, true));
   character.addEventListener('click', event => { if (event.detail === 0) { play('press'); clicked(); play('release'); } });
   const menu = (event: Event) => { event.preventDefault(); void api.showMenu().catch(() => { status.textContent = '无法打开菜单，请重试。'; }); };
@@ -308,6 +330,8 @@ export function mountPet(root: HTMLElement, api: DesktopApi, initial: AppState, 
   });
   const stopHidden = api.onPetHidden(() => { hidden = true; pendingUpdate = null; pendingAlert = null; clearCompletionPending(); close(); sounds.stop(); });
   const refreshPeriod = () => { if (visible && !document.hidden) render(); };
+  reducedMotion.addEventListener('change', syncIdle);
+  document.addEventListener('visibilitychange', syncIdle);
   window.addEventListener('focus', refreshPeriod);
   document.addEventListener('visibilitychange', refreshPeriod);
   const countdown = setInterval(() => { if (visible) render(); }, 30000);
@@ -319,5 +343,5 @@ export function mountPet(root: HTMLElement, api: DesktopApi, initial: AppState, 
     else if (kind === 'update') { noticeKind = 'update'; notice = '发现新版本 v9.9.9，可在设置中下载并更新。'; }
     else if (kind === 'low-balance' || kind === 'daily-budget') { alertScenario = kind; noticeKind = 'usage'; notice = `示例余额 ${money(state.balance?.total, state.balance?.currency)}；今日已观测 ${money(state.ledger.today?.spent, state.ledger.today?.currency)}。`; }
     show(); clearTimeout(timer);
-  }, dispose: () => { window.removeEventListener('focus', refreshPeriod); document.removeEventListener('visibilitychange', refreshPeriod); disposed = true; pendingUpdate = null; clearCompletionPending(); stopCompletion(); stopHidden(); stopUpdate(); sounds.dispose(); completionSounds.dispose(); clearInterval(countdown); clearTimeout(timer); if (drag) api.endDrag(); api.setBubbleVisible(false); api.setInteractive(false); document.removeEventListener('pointermove', pointerMove); document.removeEventListener('pointerleave', pointerLeave); root.removeEventListener('focusin', focusChange); root.removeEventListener('focusout', focusChange); } };
+  }, dispose: () => { window.removeEventListener('focus', refreshPeriod); document.removeEventListener('visibilitychange', refreshPeriod); reducedMotion.removeEventListener('change', syncIdle); document.removeEventListener('visibilitychange', syncIdle); idleActions.dispose(); disposed = true; pendingUpdate = null; clearCompletionPending(); stopCompletion(); stopHidden(); stopUpdate(); sounds.dispose(); completionSounds.dispose(); clearInterval(countdown); clearTimeout(timer); if (drag) api.endDrag(); api.setBubbleVisible(false); api.setInteractive(false); document.removeEventListener('pointermove', pointerMove); document.removeEventListener('pointerleave', pointerLeave); root.removeEventListener('focusin', focusChange); root.removeEventListener('focusout', focusChange); } };
 }

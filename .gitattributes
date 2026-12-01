@@ -4,5 +4,6 @@
 *.yml text eol=lf
 *.md text eol=lf
 *.png binary
+*.webp binary
 *.mp3 binary
 *.ico binary

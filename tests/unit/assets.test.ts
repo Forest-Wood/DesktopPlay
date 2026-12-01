@@ -3,7 +3,7 @@ import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { inspectImage, PetAssets } from '../../src/main/pet-assets';
-import { GEMINI_PETS } from '../../src/shared/defaults';
+import { BUILTIN_PETS, GEMINI_PETS, GPT_DRAGON_PET } from '../../src/shared/defaults';
 describe('pet image validation', () => {
   it('reads the authorized bundled PNG', async () => {
     expect(inspectImage(await readFile('public/assets/whale.png'))).toEqual({ mime: 'image/png', width: 610, height: 610 });
@@ -16,6 +16,16 @@ describe('pet image validation', () => {
     expect(() => inspectImage(Buffer.from('<script>alert(1)</script>'))).toThrow();
     const gif = Buffer.alloc(24); gif.write('GIF89a'); gif.writeUInt16LE(65535, 6); gif.writeUInt16LE(65535, 8);
     expect(() => inspectImage(gif)).toThrow();
+  });
+  it('ships three rows of four square idle poses for each built-in appearance', async () => {
+    const appearances = [BUILTIN_PETS.deepseek, BUILTIN_PETS.gpt, GPT_DRAGON_PET, ...Object.values(GEMINI_PETS)];
+    for (const appearance of appearances) {
+      const sheet = path.join('public/assets/idle', path.basename(appearance.url, '.png') + '.webp');
+      const { mime, width, height } = inspectImage(await readFile(sheet));
+      expect(mime).toBe('image/webp');
+      expect(width % 4).toBe(0);
+      expect(width / 4).toBe(height / 3);
+    }
   });
   it('accepts GIF dimensions', () => {
     const gif = Buffer.alloc(24); gif.write('GIF89a'); gif.writeUInt16LE(320, 6); gif.writeUInt16LE(240, 8);

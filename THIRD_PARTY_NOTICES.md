@@ -30,6 +30,10 @@ SOFTWARE.
 
 ## 用户授权分发的美术素材
 
+### 五款内置桌宠的待机动作
+
+`public/assets/idle/` 中的五张动作图集使用内置图像生成工具，以本项目的小鲸鱼、GPT 原版、GPT 白龙、Gemini 经典及 Gemini 手绘造型为参考制作。每款各含三组动作。参考形象沿用各自的来源和署名。
+
 ### GPT 小伙伴
 
 `public/assets/gpt.png` 使用内置图像生成工具，根据用户提供的白发、薄荷绿 GPT 角色参考图与本项目小鲸鱼的 Q 版比例生成。它是非官方二创形象，不代表 OpenAI 的官方吉祥物、合作或认可；ChatGPT / OpenAI 标识的权利仍归原权利人。生成提示词与制作记录见 [docs/gpt-art-prompt.md](docs/gpt-art-prompt.md)。
