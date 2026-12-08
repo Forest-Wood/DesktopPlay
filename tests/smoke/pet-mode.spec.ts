@@ -12,7 +12,7 @@ async function launch(profile?: string) {
   return { profile, app: await electron.launch({ executablePath: electronPath as unknown as string, args: electronArgs, env }) };
 }
 
-test('idle gestures cycle through the current appearance and yield to clicks and reduced motion', async ({}, info) => {
+test('idle gestures follow the saved switch, current appearance, clicks and reduced motion', async ({}, info) => {
   const { app } = await launch(info.outputPath('profile'));
   try {
     const pet = await app.firstWindow();
@@ -63,6 +63,22 @@ test('idle gestures cycle through the current appearance and yield to clicks and
     await expect(pet.locator('.pet-bubble')).toBeVisible();
     await expect(idle).not.toHaveAttribute('data-action', /.+/);
     await pet.locator('.bubble-close').dispatchEvent('click');
+    await nextAction();
+    await pet.evaluate(() => window.desktopPlay.openSettings());
+    const settings = app.windows().find(w => w !== pet) ?? await app.waitForEvent('window');
+    await settingsPage(settings, 'behavior');
+    const toggle = settings.getByRole('checkbox', { name: /启用待机动作/ });
+    await expect(toggle).toBeChecked();
+    await toggle.uncheck();
+    await settings.locator('#save-settings').click();
+    await expect(idle).not.toHaveAttribute('data-action', /.+/);
+    await pet.clock.fastForward(60000);
+    await expect(sheet).toBeHidden();
+    await expect(image).toBeVisible();
+    await settings.screenshot({ path: info.outputPath('idle-motion-settings.png') });
+    await toggle.check();
+    await settings.locator('#save-settings').click();
+    await expect(pet.locator('.pet-canvas')).toHaveAttribute('data-idle-motion', '');
     await nextAction();
     await pet.emulateMedia({ reducedMotion: 'reduce' });
     await expect(idle).not.toHaveAttribute('data-action', /.+/);

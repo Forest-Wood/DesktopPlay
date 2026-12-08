@@ -74,7 +74,6 @@ export function mountPartners(appearance: HTMLElement, behavior: HTMLElement) {
     panel.querySelector(`#${id} .pet-selector`)!.classList.add('partner-appearances');
   }
   const behaviorPanel = behavior.querySelector('.panel')!;
-  behaviorPanel.querySelector('.page-description')?.remove();
   behaviorPanel.prepend(panel.querySelector('#scale')!.closest('.setting-row')!);
   return {
     fill: (settings: AppSettings) => {

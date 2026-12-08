@@ -35,7 +35,7 @@ function settings(patch: unknown, base = DEFAULT_SETTINGS): AppSettings {
   const result = structuredClone(base);
   for (const [key, value] of Object.entries(patch)) {
     if (!Object.hasOwn(DEFAULT_SETTINGS, key)) throw new Error('包含未知设置');
-    if (['autoCheckUpdates', 'alwaysOnTop', 'launchAtLogin', 'snapToEdges', 'soundEnabled', 'codexHookEnabled', 'geminiHookEnabled'].includes(key)) {
+    if (['autoCheckUpdates', 'alwaysOnTop', 'launchAtLogin', 'snapToEdges', 'idleMotionEnabled', 'soundEnabled', 'codexHookEnabled', 'geminiHookEnabled'].includes(key)) {
       if (typeof value !== 'boolean') throw new Error('开关设置无效');
     } else if (key === 'quickSwitchPair') {
       if (!isQuickSwitchPair(value)) throw new Error('快捷切换组合无效');
