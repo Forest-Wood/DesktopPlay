@@ -4,7 +4,8 @@
 
 ## 当前任务
 
-- [T050／R051](tasks/T050-desktop-reliability.md) 已在任务分支实现 Codex 路径重新发现、更新取消后重试、拖动设置读取、自定义图片按需加载和菜单计时修复。验证记录见任务文档，待上游审查。
+- [T051／R052](tasks/T051-idle-motion.md) 为五款内置桌宠加入了各自的三组随机待机动作。实现提交为 `225b438`，待上游审查。[PR #50](https://github.com/Forest-Wood/DesktopPlay/pull/50) · [动作预览](previews/T051/idle-actions.webp)
+- [T050／R051](tasks/T050-desktop-reliability.md) 的 Codex 路径重新发现、更新取消后重试、拖动设置读取、自定义图片按需加载和菜单计时修复已合入主线 `31e2649`。[PR #49](https://github.com/Forest-Wood/DesktopPlay/pull/49)
 
 - [T049／R050](tasks/T049-release-v230.md) 已发布 [v2.3.0](https://github.com/Forest-Wood/DesktopPlay/releases/tag/v2.3.0)，标签指向主线 `7eb48be`。完整 Windows CI、发布工作流及六项公开附件的下载校验均通过。[发布 PR #47](https://github.com/Forest-Wood/DesktopPlay/pull/47)
 - [T047／R048](tasks/T047-gemini-quota-layout.md) 与 [T048／R049](tasks/T048-quick-pet-switch.md) 已通过 [PR #46](https://github.com/Forest-Wood/DesktopPlay/pull/46) 合入主线 `a440330`，提供 Gemini 双列额度气泡与双桌宠快捷切换。
@@ -42,4 +43,4 @@
 - 原生鼠标间歇偏移仍无根因结论，见 T010／T014／T022；T022 当前实现及基准对照均复现按住时位置偏移，不能用早期单次通过认定已解决。
 - 受限 Electron 存在启动超时／AppContainer 环境限制；隔离测试可在沙箱外运行，保持应用 Electron 沙箱启用。测试不得使用真实账户、账本或修改真实客户端设置。
 - appId、`%APPDATA%\DesktopPlay` 及安装／portable 共用数据保持兼容。等待与完成提示默认点击前常驻，可按场景设置定时关闭，隐藏／退出清空，不补历史。
-- 下一独立任务编号为 T051／R052。
+- 下一独立任务编号为 T052／R053。

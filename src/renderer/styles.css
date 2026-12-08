@@ -12,6 +12,56 @@
 /* Shared pet-layout.ts supplies all character and speech-bubble geometry. */
 .pet-canvas .pet-character{right:auto;bottom:auto;padding:0;overflow:visible}
 .pet-mirror{position:relative;display:block;width:100%;height:100%;pointer-events:none;transform:scale(var(--mirror-x,1),var(--mirror-y,1))}
+.pet-idle {
+  position: absolute;
+  inset: 0;
+  transform-origin: right bottom;
+}
+.pet-action {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  filter: drop-shadow(0 7px 5px var(--pet-action-shadow, var(--pet-image-shadow)));
+}
+.pet-action img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 400%;
+  height: 300%;
+  max-width: none;
+}
+@keyframes pet-show-action {
+  0%, 100% { opacity: 0; }
+  8%, 92% { opacity: 1; }
+}
+@keyframes pet-hide-rest {
+  0%, 100% { opacity: 1; }
+  8%, 92% { opacity: 0; }
+}
+@keyframes pet-breathe {
+  0%, 100% { scale: 1; }
+  52% { scale: .989 var(--pet-exhale, .973); }
+}
+@keyframes pet-peek {
+  0%, 22%, 100% { transform: none; }
+  10%, 13% { transform: scaleX(.961) skewX(var(--pet-lean, 1.9deg)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pet-view [data-idle-motion] .pet-idle {
+    animation: pet-breathe var(--pet-breath, 3.6s) ease-in-out infinite,
+               pet-peek calc(var(--pet-breath, 3.6s) * 4) ease-in-out infinite;
+  }
+  .pet-view .gpt-theme { --pet-breath: 4s; --pet-exhale: .98; --pet-lean: 1.4deg; --pet-action-shadow: var(--gpt-image-shadow); }
+  .pet-view .dragon-theme { --pet-breath: 4.6s; --pet-exhale: .973; }
+  .pet-view .gemini-theme { --pet-breath: 3.2s; --pet-lean: 2.2deg; }
+  .pet-idle[data-action] .pet-action {
+    display: block;
+    animation: pet-show-action var(--pet-action-time) linear both;
+  }
+  .pet-idle[data-action] .pet-image { animation: pet-hide-rest var(--pet-action-time) linear both; }
+}
 .pet-canvas.flipped{--mirror-x:-1}.pet-canvas.vertical-flipped{--mirror-y:-1}
 .pet-canvas .pet-character .pet-image{position:absolute;display:block;transform:none;transform-origin:center;transition:transform .24s cubic-bezier(.3,1.8,.55,1)}
 .pet-canvas .pet-character.pressed .pet-image{transform:scale(.94,.87) translateY(7px)}

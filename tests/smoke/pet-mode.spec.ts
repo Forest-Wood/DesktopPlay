@@ -12,6 +12,66 @@ async function launch(profile?: string) {
   return { profile, app: await electron.launch({ executablePath: electronPath as unknown as string, args: electronArgs, env }) };
 }
 
+test('idle gestures cycle through the current appearance and yield to clicks and reduced motion', async ({}, info) => {
+  const { app } = await launch(info.outputPath('profile'));
+  try {
+    const pet = await app.firstWindow();
+    const idle = pet.locator('.pet-idle');
+    const image = pet.locator('.pet-image');
+    const sheet = pet.locator('.pet-action img');
+    await expect(image).toBeVisible();
+    await pet.emulateMedia({ reducedMotion: 'reduce' });
+    const now = Date.now();
+    await pet.clock.install({ time: now });
+    await pet.clock.pauseAt(now + 1000);
+    await pet.evaluate(() => window.desktopPlay.selectPet('gemini'));
+    await expect(image).toHaveAttribute('src', /gemini-classic\.png$/);
+    await pet.emulateMedia({ reducedMotion: 'no-preference' });
+
+    const expectSheet = async (filename: RegExp) => {
+      await expect(sheet).toHaveAttribute('src', filename);
+      await expect.poll(() => sheet.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    };
+    const nextAction = async () => {
+      // Wake the pending idle timer once, leaving this gesture on screen.
+      await pet.clock.fastForward(60000);
+      await expect(idle).toHaveAttribute('data-action', /^[012]$/);
+      await expect(sheet).toBeVisible();
+    };
+    await expectSheet(/gemini-classic\.webp$/);
+    const actions = new Set<string | null>();
+    for (let round = 0; round < 3; round++) {
+      await nextAction();
+      actions.add(await idle.getAttribute('data-action'));
+      if (round < 2) {
+        await pet.clock.runFor(2000);
+        await expect(idle).not.toHaveAttribute('data-action', /.+/);
+      }
+    }
+    expect(actions.size).toBe(3);
+
+    // Both Gemini looks share a persona, but use different animation artwork.
+    await pet.evaluate(() => window.desktopPlay.selectGeminiAppearance('sketch'));
+    await expect(image).toHaveAttribute('src', /gemini-sketch\.png$/);
+    await expect(idle).not.toHaveAttribute('data-action', /.+/);
+    await expectSheet(/gemini-sketch\.webp$/);
+    await nextAction();
+    await pet.clock.runFor(650);
+    await expect(pet.locator('.pet-action')).toHaveCSS('opacity', '1');
+    await pet.screenshot({ path: info.outputPath('gemini-sketch-idle.png'), omitBackground: true });
+    await pet.locator('.pet-character').dispatchEvent('click');
+    await expect(pet.locator('.pet-bubble')).toBeVisible();
+    await expect(idle).not.toHaveAttribute('data-action', /.+/);
+    await pet.locator('.bubble-close').dispatchEvent('click');
+    await nextAction();
+    await pet.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(idle).not.toHaveAttribute('data-action', /.+/);
+    await pet.clock.fastForward(60000);
+    await expect(sheet).toBeHidden();
+    await expect(image).toBeVisible();
+  } finally { await app.close(); }
+});
+
 test('quick switch follows the saved pair and restores each appearance', async ({}, info) => {
   const profile = info.outputPath('profile');
   let { app } = await launch(profile);
