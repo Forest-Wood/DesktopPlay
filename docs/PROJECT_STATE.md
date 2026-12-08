@@ -4,7 +4,7 @@
 
 ## 当前任务
 
-- [T052／R053](tasks/T052-idle-motion-toggle.md) 在「伙伴 → 桌面行为」增加默认开启的待机动作开关，保存后对所有内置造型生效。当前修改位于 `feat/T052-idle-motion-toggle` 工作区，未提交。
+- [T052／R053](tasks/T052-idle-motion-toggle.md) 在「伙伴 → 桌面行为」增加默认开启的待机动作开关，保存后对所有内置造型生效。实现提交 `e8a0b9e` 已通过本地构建、40 项相关单测和 1 项隔离 Electron 冒烟，待审查。[PR #51](https://github.com/Forest-Wood/DesktopPlay/pull/51)
 - [T051／R052](tasks/T051-idle-motion.md) 已合入主线 `796ebd3`，为五款内置桌宠分别加入三组随机待机动作。桌宠空闲 6–15 秒后播放，按住、拖动或打开气泡会立即打断。[PR #50](https://github.com/Forest-Wood/DesktopPlay/pull/50) · [动作预览](previews/T051/idle-actions.webp)
 - [T050／R051](tasks/T050-desktop-reliability.md) 的 Codex 路径重新发现、更新取消后重试、拖动设置读取、自定义图片按需加载和菜单计时修复已合入主线 `31e2649`。[PR #49](https://github.com/Forest-Wood/DesktopPlay/pull/49)
 

@@ -1,6 +1,6 @@
 # T052 · 桌宠待机动作开关
 
-2026-12-08，负责人 Codex。关联 [R053](../REQUIREMENTS.md#r053-桌宠待机动作开关t052)。工作目录 `D:\desktop1\DesktopPlay`，任务分支 `feat/T052-idle-motion-toggle`，目标分支 `main`。基准为两项 PR 合入后的 `796ebd3`。开始时工作区干净。结果提交为未提交，当前差异均属于 T052。
+2026-12-08，负责人 Codex。关联 [R053](../REQUIREMENTS.md#r053-桌宠待机动作开关t052)。工作目录 `D:\desktop1\DesktopPlay`，任务分支 `feat/T052-idle-motion-toggle`，目标分支 `main`。基准为两项 PR 合入后的 `796ebd3`。开始时工作区干净。实现结果提交为 `e8a0b9e`，已创建 [PR #51](https://github.com/Forest-Wood/DesktopPlay/pull/51)，待审查。
 
 ## 云端已合入的功能
 
