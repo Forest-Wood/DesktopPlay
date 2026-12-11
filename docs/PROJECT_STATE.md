@@ -1,10 +1,11 @@
 # DesktopPet 当前项目状态
 
-更新日期为 2026-12-02（Asia/Shanghai）。入口见[协作指南](../AGENTS.md)、[需求登记](REQUIREMENTS.md)、[界面设计](../DESIGN.md)。
+更新日期为 2026-12-08（Asia/Shanghai）。入口见[协作指南](../AGENTS.md)、[需求登记](REQUIREMENTS.md)、[界面设计](../DESIGN.md)。
 
 ## 当前任务
 
-- [T051／R052](tasks/T051-idle-motion.md) 为五款内置桌宠加入了各自的三组随机待机动作。实现提交为 `225b438`，待上游审查。[PR #50](https://github.com/Forest-Wood/DesktopPlay/pull/50) · [动作预览](previews/T051/idle-actions.webp)
+- [T052／R053](tasks/T052-idle-motion-toggle.md) 在「伙伴 → 桌面行为」增加默认开启的待机动作开关，保存后对所有内置造型生效。实现提交 `e8a0b9e` 已通过本地构建、40 项相关单测和 1 项隔离 Electron 冒烟，待审查。[PR #51](https://github.com/Forest-Wood/DesktopPlay/pull/51)
+- [T051／R052](tasks/T051-idle-motion.md) 已合入主线 `796ebd3`，为五款内置桌宠分别加入三组随机待机动作。桌宠空闲 6–15 秒后播放，按住、拖动或打开气泡会立即打断。[PR #50](https://github.com/Forest-Wood/DesktopPlay/pull/50) · [动作预览](previews/T051/idle-actions.webp)
 - [T050／R051](tasks/T050-desktop-reliability.md) 的 Codex 路径重新发现、更新取消后重试、拖动设置读取、自定义图片按需加载和菜单计时修复已合入主线 `31e2649`。[PR #49](https://github.com/Forest-Wood/DesktopPlay/pull/49)
 
 - [T049／R050](tasks/T049-release-v230.md) 已发布 [v2.3.0](https://github.com/Forest-Wood/DesktopPlay/releases/tag/v2.3.0)，标签指向主线 `7eb48be`。完整 Windows CI、发布工作流及六项公开附件的下载校验均通过。[发布 PR #47](https://github.com/Forest-Wood/DesktopPlay/pull/47)
@@ -43,4 +44,4 @@
 - 原生鼠标间歇偏移仍无根因结论，见 T010／T014／T022；T022 当前实现及基准对照均复现按住时位置偏移，不能用早期单次通过认定已解决。
 - 受限 Electron 存在启动超时／AppContainer 环境限制；隔离测试可在沙箱外运行，保持应用 Electron 沙箱启用。测试不得使用真实账户、账本或修改真实客户端设置。
 - appId、`%APPDATA%\DesktopPlay` 及安装／portable 共用数据保持兼容。等待与完成提示默认点击前常驻，可按场景设置定时关闭，隐藏／退出清空，不补历史。
-- 下一独立任务编号为 T052／R053。
+- 下一独立任务编号为 T053／R054。

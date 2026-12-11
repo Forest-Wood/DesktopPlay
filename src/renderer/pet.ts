@@ -70,7 +70,7 @@ export function mountPet(root: HTMLElement, api: DesktopApi, initial: AppState, 
   const petView = !!root.closest('.pet-view');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const syncIdle = () => {
-    const idle = petView && !disposed && !hidden && !document.hidden && !reducedMotion.matches && !visible && !drag;
+    const idle = state.settings.idleMotionEnabled && petView && !disposed && !hidden && !document.hidden && !reducedMotion.matches && !visible && !drag;
     canvas.toggleAttribute('data-idle-motion', idle && !state.pet.isCustom);
     idleActions.update(state.pet, idle);
   };

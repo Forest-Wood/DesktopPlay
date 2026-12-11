@@ -110,7 +110,7 @@ export function mountSettings(root: HTMLElement, api: DesktopApi, initial: AppSt
   for (const id of ['overview', 'codex', 'appearance', 'reminders', 'records']) content.append(element(id));
   const geminiSection = makePage('gemini', 'Gemini 剩余额度', '<span id="gemini-plan" class="quota-plan-badge" hidden></span><div id="gemini-quotas"></div><div class="codex-actions"><p id="gemini-status" class="hint" role="status"></p><div class="button-row"><button id="refresh-gemini" class="secondary-button" type="button">↻ 刷新额度</button></div></div><p class="hint">优先读取本机运行中的 Antigravity 实时额度；客户端关闭时回退到已登录的 agy CLI。</p>');
   geminiSection.querySelector('.section-heading')!.insertAdjacentHTML('beforeend', '<span id="gemini-status-chip" class="status-chip"></span>');
-  const behavior = makePage('behavior', '桌面行为', '<p class="page-description">让小伙伴按你的习惯，留在桌面上。</p>');
+  const behavior = makePage('behavior', '桌面行为', '<label class="toggle-label"><span>启用待机动作<small>适用于所有内置造型。开启后，桌宠会在空闲时轻轻呼吸，偶尔做个小动作。</small></span><input name="idleMotionEnabled" type="checkbox"></label>');
   const palette = mountPalette(makePage('palette', '外观与调色盘', ''), initial, () => markDraftChanged());
   const sound = makePage('sound', '音效', '');
   makePage('bubbles', '气泡与提示', '<div id="bubble-editor"></div>');
@@ -293,7 +293,7 @@ export function mountSettings(root: HTMLElement, api: DesktopApi, initial: AppSt
     element<HTMLSelectElement>('quick-switch-pair').value = settings.quickSwitchPair;
     palette.fill(settings.theme);
     input('autoCheckUpdates').checked = settings.autoCheckUpdates;
-    for (const name of ['soundEnabled', 'alwaysOnTop', 'snapToEdges', 'launchAtLogin'] as const) input(name).checked = settings[name];
+    for (const name of ['soundEnabled', 'alwaysOnTop', 'snapToEdges', 'idleMotionEnabled', 'launchAtLogin'] as const) input(name).checked = settings[name];
     input('scale').value = String(settings.scale); input('volume').value = String(settings.volume);
     input('codexCompletionEnabled').checked = settings.codexCompletionEnabled;
     input('chatgptCompletionEnabled').checked = settings.chatgptCompletionEnabled; input('deepseekCompletionEnabled').checked = settings.deepseekCompletionEnabled;
@@ -308,7 +308,7 @@ export function mountSettings(root: HTMLElement, api: DesktopApi, initial: AppSt
   const ranges = () => { element('scale-output').textContent = `${Number(input('scale').value).toFixed(2)}×`; element('volume-output').textContent = `${Math.round(Number(input('volume').value) * 100)}%`; };
   const draftPages = {
     appearance: ['petMode', 'quickSwitchPair', 'petNicknames'],
-    behavior: ['scale', 'alwaysOnTop', 'snapToEdges', 'launchAtLogin'],
+    behavior: ['scale', 'alwaysOnTop', 'snapToEdges', 'idleMotionEnabled', 'launchAtLogin'],
     reminders: ['lowBalanceThreshold', 'dailyBudget'],
     completion: ['codexCompletionEnabled', 'codexCompletionDirectory', 'codexHookEnabled', 'chatgptCompletionEnabled',
       'deepseekCompletionEnabled', 'deepseekCompletionDirectory', 'geminiCompletionEnabled', 'geminiHookEnabled', 'attentionEnabledBySource'],
@@ -327,6 +327,7 @@ export function mountSettings(root: HTMLElement, api: DesktopApi, initial: AppSt
     scale: Number(input('scale').value),
     alwaysOnTop: input('alwaysOnTop').checked,
     snapToEdges: input('snapToEdges').checked,
+    idleMotionEnabled: input('idleMotionEnabled').checked,
     launchAtLogin: input('launchAtLogin').checked,
     lowBalanceThreshold: input('lowBalanceThreshold').value.trim() || null,
     dailyBudget: input('dailyBudget').value.trim() || null,

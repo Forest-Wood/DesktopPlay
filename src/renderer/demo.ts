@@ -35,6 +35,7 @@ export function createDemoApi(): DesktopApi {
   };
   const savedPair = localStorage.getItem('desktopplay-demo-quick-switch');
   if (isQuickSwitchPair(savedPair)) state.settings.quickSwitchPair = savedPair;
+  state.settings.idleMotionEnabled = localStorage.getItem('desktopplay-demo-idle-motion') !== 'false';
   const listeners = new Set<(state: AppState) => void>();
   const emit = () => { listeners.forEach(listener => listener(state)); return Promise.resolve(state); };
   return {
@@ -52,6 +53,10 @@ export function createDemoApi(): DesktopApi {
     getState: async () => state,
     updateSettings: async patch => {
       const settings = { ...state.settings, ...patch };
+      if (Object.hasOwn(patch, 'idleMotionEnabled')) {
+        if (typeof patch.idleMotionEnabled !== 'boolean') throw new Error('开关设置无效');
+        localStorage.setItem('desktopplay-demo-idle-motion', String(patch.idleMotionEnabled));
+      }
       if (Object.hasOwn(patch, 'petNicknames')) settings.petNicknames = normalizePetNicknames(patch.petNicknames);
       if (Object.hasOwn(patch, 'theme')) settings.theme = normalizeTheme(patch.theme);
       if (Object.hasOwn(patch, 'quickSwitchPair')) {

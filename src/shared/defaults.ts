@@ -26,6 +26,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   alwaysOnTop: true,
   launchAtLogin: false,
   snapToEdges: true,
+  idleMotionEnabled: true,
   scale: 1,
   soundEnabled: true,
   volume: 0.35,

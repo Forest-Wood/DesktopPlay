@@ -328,6 +328,22 @@ describe('DesktopService persistence transactions', () => {
 });
 
 
+it('restores disabled idle motion and enables it for older settings', async () => {
+  const { service, dataDir } = await fixture();
+  await service.updateSettings({ idleMotionEnabled: false });
+  await expect(service.updateSettings({ idleMotionEnabled: 'false' as unknown as boolean })).rejects.toThrow('开关');
+  service.dispose();
+  const restored = await fixture([], { dataDir });
+  expect(restored.service.getState().settings.idleMotionEnabled).toBe(false);
+  restored.service.dispose();
+
+  const file = path.join(dataDir, 'desktopplay.json');
+  const legacy = JSON.parse(await fs.readFile(file, 'utf8'));
+  delete legacy.settings.idleMotionEnabled;
+  await fs.writeFile(file, JSON.stringify(legacy));
+  expect((await fixture([], { dataDir })).service.getState().settings.idleMotionEnabled).toBe(true);
+});
+
 describe('T019 modes and local ledger segments', () => {
   it('defaults a missing quick switch pair and rejects unsupported pairs', async () => {
     const { service, dataDir } = await fixture();

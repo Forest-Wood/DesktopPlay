@@ -49,6 +49,7 @@ export interface AppSettings {
   alwaysOnTop: boolean;
   launchAtLogin: boolean;
   snapToEdges: boolean;
+  idleMotionEnabled: boolean;
   scale: number;
   soundEnabled: boolean;
   volume: number;
